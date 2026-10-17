@@ -44,11 +44,13 @@ fun MeteoDisplay(modifier: Modifier = Modifier) {
     Column(modifier.padding(16.dp)) {
         if(writed) {
             Text(
-                text = stringResource(R.string.text_after_click)
+                text = stringResource(R.string.text_after_click),
+                color = MaterialTheme.colorScheme.primary
             )
         } else {
             Text(
-                text = stringResource(R.string.start_text)
+                text = stringResource(R.string.start_text),
+                color = MaterialTheme.colorScheme.primary
             )
         }
 
@@ -68,11 +70,13 @@ fun MeteoDisplayPreview(modifier: Modifier = Modifier) {
     Column(modifier.padding(16.dp)) {
         if(writed) {
             Text(
-                text = stringResource(R.string.text_after_click)
+                text = stringResource(R.string.text_after_click),
+                color = MaterialTheme.colorScheme.primary
             )
         } else {
             Text(
-                text = stringResource(R.string.start_text)
+                text = stringResource(R.string.start_text),
+                color = MaterialTheme.colorScheme.primary
             )
         }
 
