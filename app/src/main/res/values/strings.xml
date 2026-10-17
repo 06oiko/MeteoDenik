@@ -3,4 +3,13 @@
     <string name="start_text">Meteo deník — Oleksandr</string>
     <string name="text_after_click">Dnes bylo 21 °C a jasno</string>
     <string name="action_change_text">Zapsat dnešní počasí</string>
+    <string name="bmi_calculator">BMI kalkulačka</string>
+    <string name="weight">Váha (kg)</string>>
+    <string name="height">Výška (cm)</string>>
+    <string name="bmi_result">Vaše BMI: %1$.1f</string>>
+    <string name="bmi_calculate">Vypočítat</string>>
+
+    <string name="error_empty">Vyplňte toto pole</string>>
+    <string name="error_not_number">Zadejte číslo</string>>
+    <string name="error_not_positive">Hodnota musí být větší než 0</string>>
 </resources>
