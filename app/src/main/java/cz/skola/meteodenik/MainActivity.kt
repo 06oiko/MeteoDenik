@@ -1,6 +1,5 @@
 package cz.skola.meteodenik
 
-import android.R.attr.onClick
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -30,7 +29,10 @@ class MainActivity : ComponentActivity() {
         setContent {
             MeteoDenikTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    MeteoDisplay(modifier = Modifier.padding(innerPadding))
+                    Column() {
+                        MeteoScreen(modifier = Modifier.padding(innerPadding))
+                        BmiScreen(modifier = Modifier.padding(innerPadding))
+                    }
                 }
             }
         }
@@ -38,7 +40,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun MeteoDisplay(modifier: Modifier = Modifier) {
+fun MeteoScreen(modifier: Modifier = Modifier) {
     var writed by remember { mutableStateOf(false) }
 
     Column(modifier.padding(16.dp)) {
