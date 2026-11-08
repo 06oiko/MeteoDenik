@@ -11,5 +11,15 @@
 
     <string name="error_empty">Vyplňte toto pole</string>>
     <string name="error_not_number">Zadejte číslo</string>>
-    <string name="error_not_positive">Hodnota musí být větší než 0</string>>
+    <string name="error_not_positive">Hodnota musí být větší než 0</string>
+    <string name="title_activity_detail_mesta">DetailMestaActivity</string>
+
+    <string name="otevri_detail">Otvřít detail města</string>
+    <string name="mesto_nezname">Neznáme město</string>
+    <string name="sdilet_zaznam">Sdílet záznam</string>
+    <string name="sdileny_text">%1$s: %2$.1f C - zapsáno v MeteoDeníku</string>
+    <string name="teplota_format">%1$.1f C</string>
+    <string name="teplota_chybi">Teplota není k dispozici</string>
+
+    <string name="poslat_zpravu">Zapasat záznam</string>
 </resources>
