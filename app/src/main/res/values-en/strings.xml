@@ -41,6 +41,8 @@
         <item>Fahrenheit</item>
     </string-array>
 
+    <string name="poloha_neznama">Your location is not available yet. Please choose a city manually.</string>
+    <string name="poloha_souradnice">Your location: %1$.4f %2$.4f</string>
     <string name="seznam_titulek">My Cities</string>
 
     <string name="seznam_titulek_pocet">My Cities — %1$s</string>

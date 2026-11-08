@@ -1,6 +1,11 @@
 package cz.skola.meteodenik.ui
 
+import android.Manifest
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import cz.skola.meteodenik.R
@@ -12,12 +17,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import cz.skola.meteodenik.DetailMestaActivity
 import cz.skola.meteodenik.ZaznamUlozenReceiver
 import cz.skola.meteodenik.model.UKAZKOVA_MESTA
@@ -29,7 +40,8 @@ fun CitiesListScreen() {
     Scaffold{ insety ->
         Column(modifier = Modifier.padding(insety).padding(16.dp)) {
             val pocet = UKAZKOVA_MESTA.size
-            Text(
+
+                Text(
                 text = stringResource(
                     R.string.seznam_titulek_pocet,
                     pluralStringResource(R.plurals.pocet_zaznamu, pocet, pocet)
@@ -37,7 +49,7 @@ fun CitiesListScreen() {
                 style = MaterialTheme.typography.headlineSmall
             )
 
-            PolohaKarta { }
+            PolohaKarta {  }
 
             UKAZKOVA_MESTA.forEach { mesto ->
                 Column(
@@ -69,4 +81,10 @@ fun CitiesListScreen() {
             }
         }
     }
+}
+
+@Preview
+@Composable
+fun PreviewCitiesScreen() {
+    CitiesListScreen()
 }

@@ -29,6 +29,8 @@
     <string name="poloha_povolena">Poloha je povolena</string>
     <string name="poloha_bez_opravneni">Bez oprávnění k poloze vyberte město ručně.</string>
     <string name="otevrit_nastaveni">Otevřít nastavení</string>
+    <string name="poloha_neznama">Polohu se zatím nepodařilo zjistit. Vyberte prosím město ručně.</string>
+    <string name="poloha_souradnice">Vaše poloha: %1$.4f %2$.4f</string>
 
     <plurals name="pocet_zaznamu">
         <item quantity="one">%1$d záznam</item>
@@ -45,4 +47,5 @@
     <string name="seznam_titulek">Moje města</string>
 
     <string name="seznam_titulek_pocet">Moje města — %1$s</string>
+
 </resources>

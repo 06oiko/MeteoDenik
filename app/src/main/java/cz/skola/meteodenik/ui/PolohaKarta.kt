@@ -1,8 +1,11 @@
 package cz.skola.meteodenik.ui
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationManager
 import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.LocalActivity
@@ -40,6 +43,19 @@ enum class StavOpravneni {
     ODMITNUTO,
     ODMITNUTO_NATRVALO,
     UDELENO
+}
+
+fun nactiPolohu(context: Context): Location? {
+    if(ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION)
+        != PackageManager.PERMISSION_GRANTED
+    ) return null
+
+    return try {
+        context.getSystemService(LocationManager::class.java)
+            .getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
+    } catch (e: SecurityException) {
+        null
+    }
 }
 
 @Composable
@@ -88,7 +104,21 @@ fun PolohaKarta(onPolohaPovolena: () -> Unit) {
 
     Column(modifier = Modifier.padding(16.dp)) {
         when(stav) {
-            StavOpravneni.UDELENO -> Text(stringResource(R.string.poloha_povolena))
+            StavOpravneni.UDELENO -> {
+                var obnoveni by remember { mutableStateOf(0) }
+                val poloha = remember(obnoveni) { nactiPolohu(context) }
+
+                Text(stringResource(R.string.poloha_povolena))
+                Text(
+                    poloha?.let {
+                        stringResource(R.string.poloha_souradnice, it.latitude, it.longitude)
+                    } ?: stringResource(R.string.poloha_neznama)
+                )
+                Spacer(Modifier.height(8.dp))
+                Button(onClick = { obnoveni++ }) {
+                    Text(stringResource(R.string.poloha_zjistit))
+                }
+            }
 
             StavOpravneni.ODMITNUTO_NATRVALO -> {
                 Text(
