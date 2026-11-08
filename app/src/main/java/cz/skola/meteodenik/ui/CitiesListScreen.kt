@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import cz.skola.meteodenik.DetailMestaActivity
+import cz.skola.meteodenik.ZaznamUlozenReceiver
 
 @Composable
 fun CitiesListScreen() {
@@ -33,6 +34,16 @@ fun CitiesListScreen() {
                 context.startActivity(intent)
             }) {
                 Text(stringResource(R.string.otevri_detail))
+            }
+            Button(onClick = {
+                context.sendBroadcast(
+                    Intent(ZaznamUlozenReceiver.ACTION_ZAZNAM_ULOZEN).apply {
+                        setPackage(context.packageName)
+                        putExtra(ZaznamUlozenReceiver.EXTRA_MESTO, "Zlín")
+                    }
+                )
+            }) {
+                Text(stringResource(R.string.poslat_zpravu))
             }
         }
     }
