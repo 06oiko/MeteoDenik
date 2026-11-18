@@ -57,7 +57,7 @@ fun MestoKarta (
           verticalAlignment = Alignment.CenterVertically
         ) {
             Box(modifier = Modifier
-                .size(48.dp)
+                .size(64.dp)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.secondaryContainer)
                 .semantics { contentDescription = mesto.nazev },
