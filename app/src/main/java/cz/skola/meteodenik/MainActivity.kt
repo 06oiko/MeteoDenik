@@ -49,8 +49,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MeteoDenikTheme {
-//                MeteoDenikNavHost()
-                RozbityGraf()
+                MeteoDenikNavHost()
             }
         }
     }
