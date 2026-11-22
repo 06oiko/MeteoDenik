@@ -15,7 +15,7 @@ data class DetailUiState(val mesto: Mesto? = null)
 class DetailViewModel(
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
-    private val argumenty: Detail = savedStateHandle.toRoute()
+    private val argumenty: Detail = savedStateHandle.toRoute<Detail>()
 
     private val _uiState = MutableStateFlow(DetailUiState())
     val uiState: StateFlow<DetailUiState> = _uiState.asStateFlow()
