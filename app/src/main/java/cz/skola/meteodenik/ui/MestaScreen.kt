@@ -17,10 +17,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -36,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -47,21 +52,24 @@ import cz.skola.meteodenik.model.Mesto
 import cz.skola.meteodenik.ui.theme.MeteoDenikTheme
 
 @Composable
-fun MestoKarta (
+fun MestoKarta(
     mesto: Mesto,
+    onSmazat: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(modifier = modifier.fillMaxWidth()) {
         Row(
-          modifier = Modifier.padding(16.dp),
-          verticalAlignment = Alignment.CenterVertically
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(modifier = Modifier
-                .size(64.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.secondaryContainer)
-                .semantics { contentDescription = mesto.nazev },
-            contentAlignment = Alignment.Center) {
+            Box(
+                modifier = Modifier
+                    .size(64.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.secondaryContainer)
+                    .semantics { contentDescription = mesto.nazev },
+                contentAlignment = Alignment.Center
+            ) {
                 Text(
                     text = mesto.nazev.take(1).uppercase(),
                     style = MaterialTheme.typography.titleMedium,
@@ -88,6 +96,15 @@ fun MestoKarta (
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+
+            IconButton(
+                onClick = onSmazat
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = stringResource(R.string.mesto_smazat_popis, mesto.nazev)
+                )
+            }
         }
     }
 }
@@ -97,6 +114,7 @@ fun PridatMestoRadek(
     nazev: String,
     onNazevChange: (String) -> Unit,
     onPridat: () -> Unit,
+    jeChyba: Boolean,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -108,6 +126,10 @@ fun PridatMestoRadek(
             onValueChange = onNazevChange,
             label = { Text(stringResource(R.string.mesto_pole_label)) },
             singleLine = true,
+            isError = jeChyba,
+            supportingText = if (jeChyba) {
+                { Text(stringResource(R.string.mesto_duplikat)) }
+            } else null,
             modifier = Modifier.weight(1f)
         )
         Spacer(modifier = Modifier.width(12.dp))
@@ -123,9 +145,10 @@ fun PridatMestoRadek(
 @Composable
 fun MestaSeznam(
     mesta: List<Mesto>,
+    onSmazatMesto: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    if(mesta.isEmpty()) {
+    if (mesta.isEmpty()) {
         Text(
             text = stringResource(R.string.mesta_prazdno),
             style = MaterialTheme.typography.bodyMedium,
@@ -134,16 +157,15 @@ fun MestaSeznam(
         )
     } else {
         LazyColumn(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = modifier.fillMaxWidth(),
             contentPadding = PaddingValues(vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(
                 items = mesta,
                 key = { mesto -> mesto.id }
-            ) {
-                mesto ->
-                MestoKarta(mesto = mesto)
+            ) { mesto ->
+                MestoKarta(mesto = mesto, onSmazat = { onSmazatMesto(mesto.id) })
             }
         }
     }
@@ -154,8 +176,10 @@ fun MestaSeznam(
 fun MestaObsah(
     mesta: List<Mesto>,
     novyNazev: String,
+    jeDuplikat: Boolean,
     onNovyNazevChange: (String) -> Unit,
     onPridatMesto: () -> Unit,
+    onSmazatMesto: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -179,10 +203,16 @@ fun MestaObsah(
             PridatMestoRadek(
                 nazev = novyNazev,
                 onNazevChange = onNovyNazevChange,
-                onPridat = onPridatMesto
+                onPridat = onPridatMesto,
+                jeChyba = jeDuplikat
             )
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-            MestaSeznam(mesta = mesta)
+            Text(
+                text = pluralStringResource(R.plurals.mesta_pocet, mesta.size, mesta.size),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            MestaSeznam(mesta = mesta, onSmazatMesto = onSmazatMesto)
         }
     }
 }
@@ -190,15 +220,22 @@ fun MestaObsah(
 @Composable
 fun MestaObrazovka(modifier: Modifier = Modifier) {
     var novyNazev by rememberSaveable { mutableStateOf("") }
+    var jeDuplikat by rememberSaveable { mutableStateOf(false) }
     var mesta by remember { mutableStateOf(ukazkovaMesta) }
 
     MestaObsah(
         mesta = mesta,
         novyNazev = novyNazev,
-        onNovyNazevChange = { novyNazev = it },
+        jeDuplikat = jeDuplikat,
+        onNovyNazevChange = {
+            novyNazev = it
+            jeDuplikat = false
+        },
         onPridatMesto = {
             val nazev = novyNazev.trim()
-            if (nazev.isNotEmpty()) {
+            if (mesta.any { it.nazev.trim().equals(nazev, ignoreCase = true) }) {
+                jeDuplikat = true
+            } else if (nazev.isNotEmpty()) {
                 mesta = mesta + Mesto(
                     id = (mesta.maxOfOrNull { it.id } ?: 0) + 1,
                     nazev = nazev,
@@ -207,12 +244,19 @@ fun MestaObrazovka(modifier: Modifier = Modifier) {
                 novyNazev = ""
             }
         },
+        onSmazatMesto = { id ->
+            mesta = mesta.filterNot { it.id == id }
+        },
         modifier = modifier
     )
 }
 
 @Preview(name = "Obrazovka — světlá", showBackground = true)
-@Preview(name = "Obrazovka — tmavá", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(
+    name = "Obrazovka — tmavá",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
 @Composable
 private fun MestaObsahPreview() {
     MeteoDenikTheme {
@@ -220,7 +264,9 @@ private fun MestaObsahPreview() {
             mesta = ukazkovaMesta,
             novyNazev = "Otrokovice",
             onNovyNazevChange = {},
-            onPridatMesto = {}
+            onPridatMesto = {},
+            onSmazatMesto = {},
+            jeDuplikat = true
         )
     }
 }
@@ -232,8 +278,10 @@ private fun MestaObsahPrazdnaPreview() {
         MestaObsah(
             mesta = emptyList(),
             novyNazev = "",
+            jeDuplikat = true,
             onNovyNazevChange = {},
-            onPridatMesto = {}
+            onPridatMesto = {},
+            onSmazatMesto = {}
         )
     }
 }
@@ -249,9 +297,9 @@ internal val ukazkovaMesta = listOf(
 private fun PridatMestoRadekPreview() {
     MeteoDenikTheme {
         Column(modifier = Modifier.padding(16.dp)) {
-            PridatMestoRadek(nazev = "", onNazevChange = {}, onPridat = {})
+            PridatMestoRadek(nazev = "", onNazevChange = {}, onPridat = {}, jeChyba = true)
             Spacer(modifier = Modifier.height(16.dp))
-            PridatMestoRadek(nazev = "Zlin", onNazevChange = {}, onPridat = {})
+            PridatMestoRadek(nazev = "Zlin", onNazevChange = {}, onPridat = {}, jeChyba = false)
         }
     }
 }
@@ -261,6 +309,6 @@ private fun PridatMestoRadekPreview() {
 @Composable
 private fun MestoKartaPreview() {
     MeteoDenikTheme {
-        MestoKarta(mesto = ukazkovaMesta.first(), modifier = Modifier.padding(16.dp))
+        MestoKarta(mesto = ukazkovaMesta.first(), onSmazat = {}, modifier = Modifier.padding(16.dp))
     }
 }
