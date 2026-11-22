@@ -194,6 +194,7 @@ private fun SeznamMestObsah(
     onSmazatMesto: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // Dočasný stav jednoho vstupního pole, který nepotřebuje business logiku ani jiné obrazovky, takže patří do UI a ne do ViewModelu
     var rozepsanyNazev by rememberSaveable { mutableStateOf("") }
 
     val jeDuplikat = stav.mesta.any {
