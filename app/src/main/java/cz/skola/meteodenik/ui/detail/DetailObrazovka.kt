@@ -28,14 +28,14 @@ fun DetailObrazovka(
                 text = stav.mesto?.nazev ?: stringResource(R.string.mesto_nezname),
                 style = MaterialTheme.typography.headlineMedium
             )
-            stav.mesto?.let { mesto ->
-                Text(
-                    text = mesto.teplota?.let { stringResource(R.string.teplota_format, it) }
-                        ?: stringResource(R.string.mesto_teplota_neznama),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
-            }
+//            stav.mesto?.let { mesto ->
+//                Text(
+//                    text = mesto.teplotaC?.let { stringResource(R.string.teplota_format, it) }
+//                        ?: stringResource(R.string.mesto_teplota_neznama),
+//                    style = MaterialTheme.typography.titleMedium,
+//                    modifier = Modifier.padding(top = 8.dp)
+//                )
+//            }
             Button(onClick = onZpet, modifier = Modifier.padding(top = 24.dp)) {
                 Text(stringResource(R.string.zpet))
             }
