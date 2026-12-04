@@ -20,7 +20,7 @@ fun MestoKarta(radek: MestoSPocasim, modifier: Modifier = Modifier) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(text = radek.mesto.nazev, style = MaterialTheme.typography.titleMedium)
             Text(
-                text = radek.pocasi?.let { stringResource(R.string.teplota_format, it.teplotaC) }
+                text = radek.pocasi?.let { stringResource(R.string.pocasi_souhrn, it.teplotaC, stringResource(it.stav.textProUzivatele())) }
                     ?: stringResource(R.string.teplota_chybi),
                 style = MaterialTheme.typography.bodyMedium
             )
