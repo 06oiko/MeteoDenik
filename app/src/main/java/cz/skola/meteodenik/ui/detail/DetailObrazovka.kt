@@ -14,6 +14,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cz.skola.meteodenik.R
+import cz.skola.meteodenik.ui.mesta.textProUzivatele
+import java.time.format.DateTimeFormatter
 
 @Composable
 fun DetailObrazovka(
@@ -28,14 +30,32 @@ fun DetailObrazovka(
                 text = stav.mesto?.nazev ?: stringResource(R.string.mesto_nezname),
                 style = MaterialTheme.typography.headlineMedium
             )
-//            stav.mesto?.let { mesto ->
-//                Text(
-//                    text = mesto.teplotaC?.let { stringResource(R.string.teplota_format, it) }
-//                        ?: stringResource(R.string.mesto_teplota_neznama),
-//                    style = MaterialTheme.typography.titleMedium,
-//                    modifier = Modifier.padding(top = 8.dp)
-//                )
-//            }
+
+            stav.pocasi?.let{
+                Text(
+                    text = stringResource(
+                        R.string.pocasi_souhrn, it.teplotaC,
+                        stringResource(it.stav.textProUzivatele())),
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Text(
+                    text = stringResource(
+                        R.string.detail_vlhkost, it.vlhkostProcent
+                    )
+                )
+                Text(
+                    text = stringResource(
+                        R.string.detail_vitr, it.rychlostVetruKmH
+                    )
+                )
+                Text(
+                    text = stringResource(
+                        R.string.detail_cas_mereni,
+                        it.cas.format(DateTimeFormatter.ofPattern("d. M. yyyy HH:mm"))
+                    )
+                )
+            } ?: Text(stringResource(R.string.teplota_chybi))
+
             Button(onClick = onZpet, modifier = Modifier.padding(top = 24.dp)) {
                 Text(stringResource(R.string.zpet))
             }
