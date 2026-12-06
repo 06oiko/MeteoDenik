@@ -101,4 +101,9 @@
 
     <string name="teplota_s_jednotkou">%1$.1f %2$s</string>
     <string name="prepnout_jednotky">°C / °F</string>
+    <string name="nacti_historii">Načti historii</string>
+    <string name="historie_chyba">"Chyba: %1$s"</string>
+
+    <string name="stav_ulohy">Stav úlohy: %1$s</string>
+    <string name="stav_ulohy_zadny">-</string>
 </resources>
