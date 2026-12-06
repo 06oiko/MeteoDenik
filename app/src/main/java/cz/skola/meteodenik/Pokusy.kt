@@ -1,4 +1,4 @@
-package cz.utb.meteodenik
+package cz.skola.meteodenik
 
 data class Mesto(val nazev: String, val teplota: Double)   // 1 data class
 

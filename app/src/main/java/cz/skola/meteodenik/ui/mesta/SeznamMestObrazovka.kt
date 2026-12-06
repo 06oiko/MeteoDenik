@@ -67,6 +67,8 @@ fun SeznamMestObrazovka(
                 Button(onClick = { Planovac.naplanujDenniAktualizaci(context) }) { Text("Naplánovat aktualizaci") }
                 Button(onClick = { Planovac.aktualizujHned(context) }) { Text("Aktualizovat hned") }
                 Button(onClick = { Planovac.naplanujHistorii(context, "Zlín") }) { Text("Naplánovat historii") }
+
+                TlacitkoExportCsv(mesta = stav.mesta)
             }
 
             Text(
@@ -78,6 +80,8 @@ fun SeznamMestObrazovka(
             )
 
             HistorieSekce()
+
+            ProviderTestSekce()
 
             SeznamMestObsah(
                 stav = stav,

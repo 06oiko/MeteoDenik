@@ -106,4 +106,10 @@
 
     <string name="stav_ulohy">Stav úlohy: %1$s</string>
     <string name="stav_ulohy_zadny">-</string>
+
+    <string name="export_csv_popis">Exportovat do CSV</string>
+    <string name="export_chooser">Sdílet export</string>
+    <string name="export_selhal">Export se nepodařil</string>
+    <string name="obrazek_mesta">Obrázek města</string>
+    <string name="vyber_obrazek">Vybrat obrázek</string>
 </resources>

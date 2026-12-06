@@ -46,6 +46,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Log.d("Provider", "activity onCreate")
         Log.d(TAG, "MainActivity  onCreate   (savedInstanceState = $savedInstanceState)")
         enableEdgeToEdge()
         setContent {
