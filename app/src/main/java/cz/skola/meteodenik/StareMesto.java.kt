@@ -1,4 +1,4 @@
-package cz.utb.meteodenik
+package cz.skola.meteodenik
 
 class StareMesto(var nazev: String?, val teplota: Double?) {
     fun popis(): String {

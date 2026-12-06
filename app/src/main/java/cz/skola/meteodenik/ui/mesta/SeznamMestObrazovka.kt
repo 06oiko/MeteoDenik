@@ -7,10 +7,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -25,6 +27,7 @@ import androidx.work.WorkManager
 import cz.skola.meteodenik.R
 import cz.skola.meteodenik.prace.Planovac
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SeznamMestObrazovka(
     onMestoKliknuto: (Int) -> Unit,
@@ -37,7 +40,19 @@ fun SeznamMestObrazovka(
         WorkManager.getInstance(context).getWorkInfosForUniqueWorkFlow(Planovac.JMENO_HISTORIE)
     }.collectAsStateWithLifecycle(initialValue = emptyList())
 
-    Scaffold { insety ->
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(
+                    text = stringResource(R.string.seznam_titulek),
+                    style = MaterialTheme.typography.headlineSmall)
+                },
+                actions = {
+                    TlacitkoExportCsv(mesta = stav.mesta)
+                }
+            )
+        }
+    ) { insety ->
         Column(modifier = Modifier.padding(insety)) {
             Row(
                 modifier = Modifier
@@ -46,10 +61,6 @@ fun SeznamMestObrazovka(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = stringResource(R.string.seznam_titulek),
-                    style = MaterialTheme.typography.headlineSmall
-                )
                 TextButton(onClick = { viewModel.obnov(vynutit = true) }) {
                     Text(stringResource(R.string.akce_obnovit))
                 }
@@ -78,6 +89,8 @@ fun SeznamMestObrazovka(
             )
 
             HistorieSekce()
+
+            ProviderTestSekce()
 
             SeznamMestObsah(
                 stav = stav,

@@ -29,6 +29,24 @@ interface Nastaveni {
     suspend fun zapamatujMesto(id: Int)
 }
 
+private val Context.obrazkyDataStore: DataStore<Preferences> by
+preferencesDataStore(name = "obrazky_mest")
+
+@Singleton
+class ObrazkyMest @Inject constructor(
+    @ApplicationContext private val context: Context
+) {
+    private fun klic(mestoId: Int) = stringPreferencesKey("obrazek_$mestoId")
+
+    fun adresa(mestoId: Int): Flow<String?> = context.obrazkyDataStore.data
+        .catch { chyba -> if (chyba is IOException) emit(emptyPreferences()) else throw chyba }
+        .map { it[klic(mestoId)] }
+
+    suspend fun uloz(mestoId: Int, adresa: String) {
+        context.obrazkyDataStore.edit { it[klic(mestoId)] = adresa }
+    }
+}
+
 @Singleton
 class NastaveniUloziste @Inject constructor(
     @ApplicationContext private val context: Context

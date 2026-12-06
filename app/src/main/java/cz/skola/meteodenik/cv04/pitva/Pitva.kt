@@ -1,4 +1,4 @@
-package cz.utb.meteodenik.cv04.pitva
+package cz.skola.meteodenik.cv04.pitva
 
 data class Zapis(
     val mesto: String,
