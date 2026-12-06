@@ -1,70 +1,65 @@
 package cz.skola.meteodenik.ui.mesta
 
-import android.util.Log
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cz.skola.meteodenik.data.DuvodSelhani
-import cz.skola.meteodenik.data.MestaZdroj
 import cz.skola.meteodenik.data.MeteoRepository
-import cz.skola.meteodenik.data.Repozitare
-import cz.skola.meteodenik.data.VysledekSite
+import cz.skola.meteodenik.data.nastaveni.JednotkaTeploty
+import cz.skola.meteodenik.data.nastaveni.Nastaveni
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 private const val KLIC_VYBRANE_MESTO = "vybraneMestoId"
 
-class MestaViewModel(
-    private val savedStateHandle: SavedStateHandle
+@HiltViewModel
+class MestaViewModel @Inject constructor(
+    private val repository: MeteoRepository,
+    private val nastaveni: Nastaveni
 ) : ViewModel() {
 
-    private val repository: MeteoRepository = Repozitare.meteo
-
-    private val _uiState = MutableStateFlow(
-        MestaUiState(
-            mesta = vychoziMesta(),
-            vybraneMestoId = savedStateHandle.get<Int>(KLIC_VYBRANE_MESTO)
-        )
+    private data class StavAkce(
+        val nacitaSe: Boolean = false,
+        val chyba: DuvodSelhani? = null
     )
-    val uiState: StateFlow<MestaUiState> = _uiState.asStateFlow()
+
+    private val stavAkce = MutableStateFlow(StavAkce())
+
+    val uiState: StateFlow<MestaUiState> = combine(
+        repository.sledujMesta(),
+        nastaveni.jednotka,
+        stavAkce
+    ) { mesta, jednotka, akce ->
+        MestaUiState(mesta=mesta, jednotka=jednotka, nacitaSe=akce.nacitaSe, chyba = akce.chyba)
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = MestaUiState(nacitaSe = true)
+    )
 
     init {
         obnov()
     }
 
-    fun vyberMesto(id: Int) {
-        savedStateHandle[KLIC_VYBRANE_MESTO] = id
-        _uiState.update { it.copy(vybraneMestoId = id) }
-    }
-
     fun obnov(vynutit: Boolean = false) {
         viewModelScope.launch {
-            _uiState.update { it.copy(nacitaSe = true, chyba = null) }
-            try {
-                var prvniChyba: DuvodSelhani? = null
-                val doplnena = _uiState.value.mesta.map { radek ->
-                    when (val vysledek = repository.aktualniPocasi(radek.mesto, vynutit)) {
-                        is VysledekSite.Uspech -> radek.copy(pocasi = vysledek.data)
-                        is VysledekSite.Selhani -> {
-                            if (prvniChyba == null) prvniChyba = vysledek.duvod
-                            radek       // ponecháme, co už bylo načtené
-                        }
-                    }
-                }
-                _uiState.update { it.copy(mesta = doplnena, chyba = prvniChyba) }
-            } finally {
-                _uiState.update { it.copy(nacitaSe = false) }   // i při zrušení
-            }
+            stavAkce.update { it.copy(nacitaSe = true, chyba = null) }
+            val chyba = repository.obnovPocasi(vynutit)
+            stavAkce.update { it.copy(nacitaSe = false, chyba = chyba) }
         }
     }
 
-    // Města z MestaZdroj, počasí zatím nemáme – doplní ho obnov().
-    private fun vychoziMesta(): List<MestoSPocasim> =
-        MestaZdroj.mesta.value.map { mesto -> MestoSPocasim(mesto) }
+    fun prepniJednotku() {
+        viewModelScope.launch {
+            val nova = if (uiState.value.jednotka == JednotkaTeploty.CELSIUS)
+                JednotkaTeploty.FAHRENHEIT else JednotkaTeploty.CELSIUS
+            nastaveni.nastavJednotku(nova)
+        }
+    }
 }

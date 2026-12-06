@@ -11,19 +11,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import cz.skola.meteodenik.R
+import cz.skola.meteodenik.data.nastaveni.JednotkaTeploty
 
 @Composable
-fun MestoKarta(radek: MestoSPocasim, modifier: Modifier = Modifier) {
-    Card(modifier = modifier.padding(horizontal = 16.dp, vertical = 6.dp)
-        .fillMaxWidth()
-    ) {
+fun MestoKarta(radek: MestoSPocasim, jednotka: JednotkaTeploty, modifier: Modifier = Modifier) {
+    Card(modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(text = radek.mesto.nazev, style = MaterialTheme.typography.titleMedium)
-            Text(
-                text = radek.pocasi?.let { stringResource(R.string.pocasi_souhrn, it.teplotaC, stringResource(it.stav.textProUzivatele())) }
-                    ?: stringResource(R.string.teplota_chybi),
-                style = MaterialTheme.typography.bodyMedium
-            )
+            val pocasi = radek.pocasi
+            if (pocasi == null) {
+                Text(stringResource(R.string.teplota_chybi))
+            } else {
+                Teplota(stupneC = pocasi.teplotaC, jednotka = jednotka)
+            }
         }
     }
 }
