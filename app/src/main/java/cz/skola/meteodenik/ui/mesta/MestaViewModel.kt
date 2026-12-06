@@ -1,5 +1,6 @@
 package cz.skola.meteodenik.ui.mesta
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cz.skola.meteodenik.data.DuvodSelhani
@@ -49,9 +50,11 @@ class MestaViewModel @Inject constructor(
 
     fun obnov(vynutit: Boolean = false) {
         viewModelScope.launch {
+            Log.d("Vlakna", "obnov() před: ${Thread.currentThread().name}")
             stavAkce.update { it.copy(nacitaSe = true, chyba = null) }
             val chyba = repository.obnovPocasi(vynutit)
             stavAkce.update { it.copy(nacitaSe = false, chyba = chyba) }
+            Log.d("Vlakna", "obnov() před: ${Thread.currentThread().name}")
         }
     }
 
