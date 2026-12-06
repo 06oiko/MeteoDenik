@@ -11,8 +11,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import cz.skola.meteodenik.R
 import cz.skola.meteodenik.ui.mesta.textProUzivatele
 import java.time.format.DateTimeFormatter
@@ -20,7 +20,7 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun DetailObrazovka(
     onZpet: () -> Unit,
-    viewModel: DetailViewModel = viewModel()
+    viewModel: DetailViewModel = hiltViewModel()
 ) {
     val stav by viewModel.uiState.collectAsStateWithLifecycle()
 
