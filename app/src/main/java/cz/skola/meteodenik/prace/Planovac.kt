@@ -45,4 +45,22 @@ object Planovac {
             .build()
         WorkManager.getInstance(context).enqueue(pozadavek)
     }
+
+    const val JMENO_HISTORIE = "historie-aktualizace"
+
+    fun naplanujHistorii(context: Context, nazevMesta: String) {
+        val podminky = Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .setRequiresBatteryNotLow(true)
+            .build()
+        val pozadavek = PeriodicWorkRequestBuilder<HistorieWorker>(15, TimeUnit.MINUTES)
+            .setInputData(workDataOf(HistorieWorker.KLIC_MESTO to nazevMesta))
+            .setConstraints(podminky)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+            .addTag("meteo")
+            .build()
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+            JMENO_HISTORIE, ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, pozadavek
+        )
+    }
 }
