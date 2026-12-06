@@ -60,7 +60,7 @@ object Planovac {
             .addTag("meteo")
             .build()
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-            JMENO_HISTORIE, ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, pozadavek
+            JMENO_HISTORIE, ExistingPeriodicWorkPolicy.UPDATE, pozadavek
         )
     }
 }

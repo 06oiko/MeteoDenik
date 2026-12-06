@@ -29,6 +29,9 @@ class MestaProvider : ContentProvider() {
         fun mestoDao(): MestoDao
     }
 
+    // onCreate() běží ještě před Application.onCreate(), kdy
+    // Hilt ještě nemusí být připravený a otevírání DB by zpomalilo start aplikace.
+    // Proto by lazy - DAO se vytvoří až při prvním dotazu.
     private val dao: MestoDao by lazy {
         val aplikace = requireNotNull(context).applicationContext
         EntryPointAccessors.fromApplication(aplikace, MestaProviderVstup::class.java).mestoDao()
@@ -116,6 +119,7 @@ class MestaProvider : ContentProvider() {
         return smazano
     }
 
+    // cizí aplikace nemá měnit název ani souřadnice města
     override fun update(
         uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?
     ): Int = throw UnsupportedOperationException("MestaProvider je jen pro čtení, vkládání a mazání")

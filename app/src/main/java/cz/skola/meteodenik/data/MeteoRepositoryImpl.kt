@@ -29,7 +29,14 @@ class MeteoRepositoryImpl @Inject constructor(
         Log.d("Vlakna", "obnovPocasi(): ${Thread.currentThread().name}")
 
         if (dao.nactiMesta().isEmpty()) {     // DOČASNĚ – dokud nemáte přidávání měst
-            dao.vlozMesto(MestoEntity(nazev = "Zlín", sirka = 49.2265, delka = 17.6683))
+            listOf(
+                MestoEntity(nazev = "Zlín", sirka = 49.2265, delka = 17.6683),
+                MestoEntity(nazev = "Brno", sirka = 49.1951, delka = 16.6068),
+                MestoEntity(nazev = "Praha", sirka = 50.0755, delka = 14.4378),
+                MestoEntity(nazev = "Ostrava", sirka = 49.8209, delka = 18.2625),
+                MestoEntity(nazev = "Olomouc", sirka = 49.5938, delka = 17.2509),
+                MestoEntity(nazev = "Otrokovice", sirka = 49.2093, delka = 17.5307)
+            ).forEach { dao.vlozMesto(it) }
         }
 
         var prvniChyba: DuvodSelhani? = null

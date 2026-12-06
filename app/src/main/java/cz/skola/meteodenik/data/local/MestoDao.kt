@@ -19,6 +19,8 @@ interface MestoDao {
     @Query("SELECT * FROM mesta ORDER BY nazev")
     suspend fun nactiMesta(): List<MestoEntity>
 
+    // metody se sufixem Blokujici a mestaProProvider nejsou suspend, protože
+    // rozhraní ContentProvideru je synchronní. Room jen hlídá, aby se nezavolaly z hlavního vlákna
     @Query("""
     SELECT m.id AS id, m.nazev AS nazev, m.zem_sirka AS sirka, m.zem_delka AS delka,
            (SELECT z.teplota_c FROM zaznamy z

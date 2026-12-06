@@ -1,14 +1,10 @@
 package cz.skola.meteodenik.data
 
 import android.content.Context
+import android.database.Cursor
 import android.net.Uri
-import android.util.Log
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -17,17 +13,34 @@ import javax.inject.Singleton
 class MestaProviderKlient @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
-    suspend fun precti(uri: Uri): List<String> = withContext(Dispatchers.IO) {
-        val vysledek = mutableListOf<String>()
-        context.contentResolver.query(
-            uri,
-            arrayOf(MestaKontrakt.SLOUPEC_ID, MestaKontrakt.SLOUPEC_NAZEV),
-            null, null,
-            "${MestaKontrakt.SLOUPEC_NAZEV} ASC"
-        )?.use { c ->
-            while (c.moveToNext()) vysledek += "${c.getLong(0)}: ${c.getString(1)}"
+    suspend fun precti(uri: Uri): List<MestoZProvideru> = withContext(Dispatchers.IO) {
+        val sloupce = arrayOf(
+            MestaKontrakt.SLOUPEC_ID,
+            MestaKontrakt.SLOUPEC_NAZEV,
+            MestaKontrakt.SLOUPEC_TEPLOTA
+        )
+        val kurzor = context.contentResolver.query(uri, sloupce, null, null, null)
+            ?: return@withContext emptyList()
+
+        kurzor.use {
+            val mesta = mutableListOf<MestoZProvideru>()
+            while (kurzor.moveToNext()) {
+                mesta += prectiRadek(kurzor)
+            }
+            mesta
         }
-        vysledek
+    }
+
+    private fun prectiRadek(kurzor: Cursor): MestoZProvideru {
+        val id = kurzor.getLong(kurzor.getColumnIndexOrThrow(MestaKontrakt.SLOUPEC_ID))
+        val nazev = kurzor.getString(kurzor.getColumnIndexOrThrow(MestaKontrakt.SLOUPEC_NAZEV))
+
+        val sloupecTeploty = kurzor.getColumnIndexOrThrow(MestaKontrakt.SLOUPEC_TEPLOTA)
+
+        val teplota = if (kurzor.isNull(sloupecTeploty)) null
+        else kurzor.getDouble(sloupecTeploty)
+
+        return MestoZProvideru(id, nazev, teplota)
     }
 
     fun typ(uri: Uri): String? = context.contentResolver.getType(uri)
