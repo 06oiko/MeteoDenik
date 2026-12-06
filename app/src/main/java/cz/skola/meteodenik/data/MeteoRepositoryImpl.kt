@@ -42,10 +42,10 @@ class MeteoRepositoryImpl @Inject constructor(
         var prvniChyba: DuvodSelhani? = null
         for (mesto in dao.nactiMesta()) {
             when (val v = bezpecneVolani {
-                meteoApi.aktualniPocasi(sirka = mesto.sirka, delka = mesto.delka)
+                meteoApi.aktualniPocasi(sirka = mesto.sirka, delka = mesto.delka).toDomain()
             }) {
                 is VysledekSite.Uspech -> {
-                    val z = v.data.toDomain()
+                    val z = v.data
                     dao.ulozZaznam(
                         ZaznamEntity(
                             mestoId = mesto.id,
