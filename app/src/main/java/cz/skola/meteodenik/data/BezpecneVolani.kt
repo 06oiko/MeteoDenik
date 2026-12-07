@@ -29,6 +29,8 @@ internal suspend fun <T> bezpecneVolani(blok: suspend () -> T): VysledekSite<T> 
         VysledekSite.Selhani(DuvodSelhani.NEPLATNA_ODPOVED)
     } catch (e: DateTimeParseException) {
         VysledekSite.Selhani(DuvodSelhani.NEPLATNA_ODPOVED)
+    } catch (e: IllegalArgumentException) {
+        VysledekSite.Selhani(DuvodSelhani.NEPLATNA_ODPOVED)
     } catch (e: IOException) {
         VysledekSite.Selhani(DuvodSelhani.JINA_CHYBA_SITE)
     }

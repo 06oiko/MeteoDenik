@@ -40,6 +40,7 @@ object SitModul {
             if (BuildConfig.DEBUG) {
                 addInterceptor(HttpLoggingInterceptor().apply {
                     level = HttpLoggingInterceptor.Level.BODY
+                    redactHeader("X-Api-Key")
                 })
             }
         }

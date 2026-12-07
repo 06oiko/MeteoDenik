@@ -7,21 +7,31 @@ import cz.skola.meteodenik.model.NalezeneMesto
 import cz.skola.meteodenik.model.StavPocasi
 import java.time.LocalDateTime
 
-internal fun PredpovedDto.toDomain(): MeteoZaznam = MeteoZaznam(
-    cas = LocalDateTime.parse(current.time),
-    teplotaC = current.teplotaC,
-    vlhkostProcent = current.vlhkostProcent,
-    rychlostVetruKmH = current.rychlostVetruKmH,
-    stav = wmoNaStav(current.kodPocasi)
-)
+internal fun PredpovedDto.toDomain(): MeteoZaznam {
+    require(current.teplotaC in -90.0..60.0)
+    require(current.vlhkostProcent in 0..100)
+    require(current.rychlostVetruKmH in 0.0..500.0)
+    return MeteoZaznam(
+        cas = LocalDateTime.parse(current.time),
+        teplotaC = current.teplotaC,
+        vlhkostProcent = current.vlhkostProcent,
+        rychlostVetruKmH = current.rychlostVetruKmH,
+        stav = wmoNaStav(current.kodPocasi)
+    )
+}
 
-internal fun GeoMistoDto.toDomain(): NalezeneMesto = NalezeneMesto(
-    nazev = name,
-    kraj = admin1,
-    stat = country,
-    sirka = latitude,
-    delka = longitude
-)
+internal fun GeoMistoDto.toDomain(): NalezeneMesto {
+    require(name.isNotBlank() && name.length <= 200)
+    require(latitude in -90.0..90.0)
+    require(longitude in -180.0..180.0)
+    return NalezeneMesto(
+        nazev = name,
+        kraj = admin1,
+        stat = country,
+        sirka = latitude,
+        delka = longitude
+    )
+}
 
 private fun wmoNaStav(kod: Int): StavPocasi = when (kod) {
     0 -> StavPocasi.JASNO

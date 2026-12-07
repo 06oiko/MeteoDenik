@@ -2,11 +2,14 @@ package cz.skola.meteodenik.data.remote
 
 import cz.skola.meteodenik.data.remote.dto.GeoOdpovedDto
 import cz.skola.meteodenik.data.remote.dto.PredpovedDto
+import cz.skola.meteodenik.BuildConfig
 import retrofit2.http.GET
+import retrofit2.http.Headers
 import retrofit2.http.Query
 
 interface MeteoApi {
 
+    @Headers("X-Api-Key: ${BuildConfig.METEO_API_KLIC}")
     @GET("v1/forecast")
     suspend fun aktualniPocasi(
         @Query("latitude") sirka: Double,
