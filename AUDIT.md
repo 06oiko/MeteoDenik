@@ -22,3 +22,8 @@
 |----|-----------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------|---------------------------------------------------------------------------|----------|
 | Z1 | Zálohy          | AndroidManifest.xml má android:allowBackup="true". Do zálohy tak odchází databases/meteo.db, files/datastore/nastaveni.preferences_pb i exportované CSV ve `files/export/`. | vysoká    | `android:allowBackup="false"`.                                            | opraveno |
 | Z2 | Sdílené soubory | Rozsah file_paths.xml je správně omezen na export/. Exportované CSV ale po sdílení zůstává ležet ve files/export/.                                                          | nízká     | Před novým exportem starý soubor smazat, případně exportovat do cacheDir. | odloženo |
+
+## Proč to stále není bezpečné
+
+Klíč už není n gitu, ale v local.properties, který je zapsaný do .gitignore a nikdy nebyl v historii. Hodnoty řetězců se neobfuskují, proto API klíč jde do .apk v plaintextu. APK může stáhnout kdokoliv a může přečíst API klíč.
+Ověřil jsem to příkazem Select-String, který našel řetězec demo-neni-to-pravy-klic-1234567890 v classes.dex release APK. Jediné správné řešení je - neukládat klíč do aplikace, ale používat API přes svůj server.
